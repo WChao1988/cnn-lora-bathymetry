@@ -1,5 +1,7 @@
 # CNN-LoRA: Global Multibeam Pretraining with Low-Rank Regional Adaptation for Bathymetric Inversion
 
+Repository: https://github.com/WChao1988/cnn-lora-bathymetry
+
 Code accompanying the manuscript *"Global Multibeam Pretraining with Low-Rank Regional
 Adaptation for Satellite-Gravity Bathymetric Inversion"* (Remote Sensing, submitted).
 
