@@ -124,8 +124,9 @@ def edit(name):
     page.insert_image(pymupdf.Rect(STACK_NEW[name]), filename=os.path.join(ASSETS, "stack.png"))
     for p, q in STACK_ARROWS[name]:
         page.draw_line(pymupdf.Point(p), pymupdf.Point(q), color=(0, 0, 0), width=0.8)
-        page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] - 2), color=(0, 0, 0), width=0.8)
-        page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] + 2), color=(0, 0, 0), width=0.8)
+        if p[1] == q[1]:  # arrowheads only on horizontal runs; verticals stay plain connectors
+            page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] - 2), color=(0, 0, 0), width=0.8)
+            page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] + 2), color=(0, 0, 0), width=0.8)
     for p, q in DASH_RESTORE[name]:
         page.draw_line(pymupdf.Point(p), pymupdf.Point(q), color=(0, 0, 0), width=0.8,
                        dashes="[3 2] 0")
