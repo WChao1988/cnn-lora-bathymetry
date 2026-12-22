@@ -109,7 +109,7 @@ def overall():
             if s.empty:
                 continue
             g = s.iloc[0]
-            region = C.REGION_LABELS[r] if i == 0 else ""
+            region = C.REGION_SHORT[r] if i == 0 else ""
             rows.append(f"{region} & {m} & {_fmt(g.rmse_mean, g.rmse_std)} & {_fmt(g.mae_mean, g.mae_std)} & "
                         f"{_fmt(g.mape_mean, None)} & {_fmt(g.r2_mean, None, 4)} & {_fmt(g.bias_mean, None)} & "
                         f"{_fmt(g.p95_mean, None, 1)} & {_fmt(g.frac200_mean, None, 1)} \\\\")
@@ -132,7 +132,7 @@ def lora():
         sub = df[df.region == r]
         b = sub[sub.method == "CNN"].iloc[0]
         l = sub[sub.method == "CNN-LoRA"].iloc[0]
-        rows.append(f"{C.REGION_LABELS[r]} & {_fmt(b.rmse_mean)} & {_fmt(l.rmse_mean)} & "
+        rows.append(f"{C.REGION_SHORT[r]} & {_fmt(b.rmse_mean)} & {_fmt(l.rmse_mean)} & "
                     f"{100*(1-l.rmse_mean/b.rmse_mean):.2f} & {_fmt(b.mae_mean)} & {_fmt(l.mae_mean)} & "
                     f"{100*(1-l.mae_mean/b.mae_mean):.2f} & {_fmt(b.r2_mean,None,4)} & {_fmt(l.r2_mean,None,4)} \\\\")
     with open(os.path.join(T, "results_lora.tex"), "w") as f:
@@ -153,7 +153,7 @@ def ablation():
             s = df[(df.region == r) & (df.config == cfg)]
             if s.empty:
                 continue
-            rows.append(f"{C.REGION_LABELS[r] if i==0 else ''} & {cfg} & {_fmt(s.rmse.mean(), s.rmse.std())} & "
+            rows.append(f"{C.REGION_SHORT[r] if i==0 else ''} & {cfg} & {_fmt(s.rmse.mean(), s.rmse.std())} & "
                         f"{_fmt(s.mae.mean(), s.mae.std())} & {_fmt(s.r2.mean(), None, 4)} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_ablation.tex"), "w") as f:
@@ -201,7 +201,7 @@ def coverage():
         for i, lv in enumerate([1.0, 0.5, 0.3, 0.1]):
             s = df[(df.region == r) & (df.level == lv)]
             cells = " & ".join(_fmt(s[s.method == m].rmse.mean(), s[s.method == m].rmse.std()) for m in methods)
-            rows.append(f"{C.REGION_LABELS[r] if i==0 else ''} & {int(lv*100)} & {cells} \\\\")
+            rows.append(f"{C.REGION_SHORT[r] if i==0 else ''} & {int(lv*100)} & {cells} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_coverage.tex"), "w") as f:
         f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Test RMSE (m) as training soundings are thinned "
@@ -225,7 +225,7 @@ def tracks():
         for i, m in enumerate(C.METHODS):
             pr = F.load_pred("G6", r, C.SEEDS[0], m)[track[:, 0], track[:, 1]][on_test]
             e = pr - y
-            rows.append(f"{C.REGION_LABELS[r] if i==0 else ''} & {m} & {_fmt(np.abs(e).mean())} & "
+            rows.append(f"{C.REGION_SHORT[r] if i==0 else ''} & {m} & {_fmt(np.abs(e).mean())} & "
                         f"{_fmt(np.sqrt(np.mean(e**2)))} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_tracks.tex"), "w") as f:

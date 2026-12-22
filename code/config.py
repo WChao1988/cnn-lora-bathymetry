@@ -22,6 +22,11 @@ REGION_LABELS = {
     "Philippine_Sea": "Philippine Sea Seamounts",
     "Mariana_Trench": "Mariana Trench",
 }
+REGION_SHORT = {
+    "Emperor_Seamounts": "Emperor",
+    "Philippine_Sea": "Philippine Sea",
+    "Mariana_Trench": "Mariana",
+}
 
 GRID = 180                 # 3 deg x 3 deg at 1 arc-min
 TILE_DEG = 3.0
