@@ -79,7 +79,7 @@ STACK_RECTS = {
 }
 # wipe the whole original stack and replace with one clean rendered stack
 STACK_WHITE = {"cnn_pretraining_architecture.pdf": (19, 222, 112, 318),
-               "lora_finetuning_architecture.pdf": (6, 292, 124, 362)}
+               "lora_finetuning_architecture.pdf": (6, 292, 124, 380)}
 STACK_NEW = {"cnn_pretraining_architecture.pdf": (24, 238, 104, 318),
              "lora_finetuning_architecture.pdf": (56, 294, 120, 358)}
 STACK_ARROWS = {
