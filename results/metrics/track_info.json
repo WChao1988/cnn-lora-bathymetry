@@ -1,0 +1,17 @@
+{
+ "Emperor_Seamounts": {
+  "length_km": 144.08815301791222,
+  "n_pts": 61,
+  "relief": 4409.6181640625
+ },
+ "Philippine_Sea": {
+  "length_km": 77.02453465565404,
+  "n_pts": 31,
+  "relief": 1812.68798828125
+ },
+ "Mariana_Trench": {
+  "length_km": 367.0602313066888,
+  "n_pts": 143,
+  "relief": 6107.5283203125
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "GGM": {
+  "best_delta_rho": 1.4,
+  "best_sigmas": 8
+ },
+ "EGGM": {
+  "best_delta_rho2": 1.6,
+  "best_width": 10,
+  "delta_rho1": 1.4
+ },
+ "SAS": {
+  "best_delta_rho": 1.0,
+  "best_long_constant": 20,
+  "best_wiener_const": 9500,
+  "best_compensation": 0.4364931605239381
+ },
+ "VParker": {
+  "best_delta_rho": 2.0,
+  "best_noise_const": 9500,
+  "best_long_width": 30
+ },
+ "PDNN": {
+  "nround": 2000,
+  "lr": 0.001
+ },
+ "SandwellDNN": {
+  "nround": 2000,
+  "lr": 0.001,
+  "constant_long": 25
+ }
+}
