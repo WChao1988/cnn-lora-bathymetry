@@ -83,10 +83,19 @@ STACK_WHITE = {"cnn_pretraining_architecture.pdf": (6, 222, 136, 318),
 STACK_NEW = {"cnn_pretraining_architecture.pdf": (24, 238, 104, 318),
              "lora_finetuning_architecture.pdf": (56, 294, 120, 358)}
 STACK_ARROWS = {
-    "cnn_pretraining_architecture.pdf": [((7, 222), (7, 278)), ((7, 278), (24, 278)),
+    "cnn_pretraining_architecture.pdf": [((5.1, 85), (5.1, 278)), ((5.1, 278), (24, 278)),
                                           ((104, 278), (138, 278))],
-    "lora_finetuning_architecture.pdf": [((8, 268), (8, 326)), ((8, 326), (56, 326)),
-                                          ((120, 326), (146, 326))],
+    "lora_finetuning_architecture.pdf": [((16.2, 268), (16.2, 326)), ((16.2, 326), (56, 326)),
+                                          ((120, 326), (141, 326))],
+}
+EXTRA_WIPE = {
+    "cnn_pretraining_architecture.pdf": [(0, 80, 6, 320), (136, 282, 138.3, 292),
+                                          (58, 312, 142, 325), (58, 325, 70, 350)],
+    "lora_finetuning_architecture.pdf": [(60, 270, 183, 292), (141, 288, 212, 291.5)],
+}
+DASH_RESTORE = {
+    "cnn_pretraining_architecture.pdf": [],
+    "lora_finetuning_architecture.pdf": [((141.5, 289.6), (211.8, 289.6))],
 }
 OUT_RECT = {"cnn_pretraining_architecture.pdf": (533.1, 230.2, 605.8, 302.9),
             "lora_finetuning_architecture.pdf": (704.5, 257.8, 777.2, 330.5)}
@@ -110,11 +119,16 @@ def edit(name):
     for i, rect in enumerate(INPUT_RECTS[name]):
         page.insert_image(pymupdf.Rect(rect), filename=os.path.join(ASSETS, f"ch{i}.png"))
     page.draw_rect(pymupdf.Rect(STACK_WHITE[name]), color=None, fill=(1, 1, 1))
+    for wr in EXTRA_WIPE[name]:
+        page.draw_rect(pymupdf.Rect(wr), color=None, fill=(1, 1, 1))
     page.insert_image(pymupdf.Rect(STACK_NEW[name]), filename=os.path.join(ASSETS, "stack.png"))
     for p, q in STACK_ARROWS[name]:
         page.draw_line(pymupdf.Point(p), pymupdf.Point(q), color=(0, 0, 0), width=0.8)
         page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] - 2), color=(0, 0, 0), width=0.8)
         page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] + 2), color=(0, 0, 0), width=0.8)
+    for p, q in DASH_RESTORE[name]:
+        page.draw_line(pymupdf.Point(p), pymupdf.Point(q), color=(0, 0, 0), width=0.8,
+                       dashes="[3 2] 0")
     page.insert_image(pymupdf.Rect(OUT_RECT[name]), filename=os.path.join(ASSETS, "out.png"))
     targets = []
     for s in spans(page):
