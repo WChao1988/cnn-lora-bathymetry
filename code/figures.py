@@ -428,10 +428,10 @@ def fig_lora_improvement(config):
         for m in ("CNN", "CNN-LoRA"):
             errs = pooled_errors(config, name, [m])[m]
             vals.append([np.abs(errs).mean(), np.sqrt(np.mean(errs ** 2))])
-        vals = np.array(vals)
+        vals = np.array(vals)  # rows: CNN, CNN-LoRA; columns: MAE, RMSE
         x = np.arange(2)
-        ax.bar(x - 0.21, vals[:, 0], 0.34, color=METHOD_COLORS["CNN"], label="CNN")
-        ax.bar(x + 0.21, vals[:, 1], 0.34, color=METHOD_COLORS["CNN-LoRA"], label="CNN-LoRA")
+        ax.bar(x - 0.21, vals[0, :], 0.34, color=METHOD_COLORS["CNN"], label="CNN")
+        ax.bar(x + 0.21, vals[1, :], 0.34, color=METHOD_COLORS["CNN-LoRA"], label="CNN-LoRA")
         ax.set_xticks(x)
         ax.set_xticklabels(["MAE", "RMSE"])
         ax.set_ylabel("m")
