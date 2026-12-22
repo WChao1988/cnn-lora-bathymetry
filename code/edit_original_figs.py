@@ -77,6 +77,17 @@ STACK_RECTS = {
     "lora_finetuning_architecture.pdf": [(55.1, 304.1, 108.8, 357.8), (61.4, 297.8, 115.2, 351.6),
                                           (67.2, 291.4, 120.9, 345.2)],
 }
+# wipe the whole original stack and replace with one clean rendered stack
+STACK_WHITE = {"cnn_pretraining_architecture.pdf": (19, 222, 112, 318),
+               "lora_finetuning_architecture.pdf": (6, 292, 124, 362)}
+STACK_NEW = {"cnn_pretraining_architecture.pdf": (24, 238, 104, 318),
+             "lora_finetuning_architecture.pdf": (56, 294, 120, 358)}
+STACK_ARROWS = {
+    "cnn_pretraining_architecture.pdf": [((7, 290), (7, 278)), ((7, 278), (24, 278)),
+                                          ((104, 278), (138, 278))],
+    "lora_finetuning_architecture.pdf": [((8, 268), (8, 326)), ((8, 326), (56, 326)),
+                                          ((120, 326), (146, 326))],
+}
 OUT_RECT = {"cnn_pretraining_architecture.pdf": (533.1, 230.2, 605.8, 302.9),
             "lora_finetuning_architecture.pdf": (704.5, 257.8, 777.2, 330.5)}
 
@@ -98,8 +109,12 @@ def edit(name):
     page = doc[0]
     for i, rect in enumerate(INPUT_RECTS[name]):
         page.insert_image(pymupdf.Rect(rect), filename=os.path.join(ASSETS, f"ch{i}.png"))
-    for i, rect in enumerate(STACK_RECTS[name]):
-        page.insert_image(pymupdf.Rect(rect), filename=os.path.join(ASSETS, f"ch{i}.png"))
+    page.draw_rect(pymupdf.Rect(STACK_WHITE[name]), color=None, fill=(1, 1, 1))
+    page.insert_image(pymupdf.Rect(STACK_NEW[name]), filename=os.path.join(ASSETS, "stack.png"))
+    for p, q in STACK_ARROWS[name]:
+        page.draw_line(pymupdf.Point(p), pymupdf.Point(q), color=(0, 0, 0), width=0.8)
+        page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] - 2), color=(0, 0, 0), width=0.8)
+        page.draw_line(pymupdf.Point(q), pymupdf.Point(q[0] - 3, q[1] + 2), color=(0, 0, 0), width=0.8)
     page.insert_image(pymupdf.Rect(OUT_RECT[name]), filename=os.path.join(ASSETS, "out.png"))
     targets = []
     for s in spans(page):
@@ -145,6 +160,17 @@ if __name__ == "__main__":
     ax.axis("off")
     fig.subplots_adjust(0, 0, 1, 1)
     fig.savefig(os.path.join(ASSETS, "out.png"), dpi=200)
+    plt.close(fig)
+    d = np.load(os.path.join(C.DATA, "regions", "Emperor_Seamounts.npz"))
+    fig = plt.figure(figsize=(1.2, 1.2), dpi=200)
+    fig.patch.set_alpha(0)
+    for k, i in enumerate(range(5, -1, -1)):
+        ax = fig.add_axes([0.02 + k * 0.055, 0.30 - k * 0.055, 0.62, 0.62])
+        g = d["x"][i]
+        vmin, vmax = np.nanpercentile(g, [2, 98])
+        ax.imshow(g, cmap="inferno", vmin=vmin, vmax=vmax, origin="upper", aspect="auto")
+        ax.axis("off")
+    fig.savefig(os.path.join(ASSETS, "stack.png"), dpi=200, transparent=True)
     plt.close(fig)
     for n in INPUT_RECTS:
         edit(n)
