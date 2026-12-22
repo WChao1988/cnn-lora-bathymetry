@@ -3,7 +3,8 @@
 Repository: https://github.com/WChao1988/cnn-lora-bathymetry
 
 Code accompanying the manuscript *"Global Multibeam Pretraining with Low-Rank Regional
-Adaptation for Satellite-Gravity Bathymetric Inversion"* (Remote Sensing, submitted).
+Adaptation for Satellite-Gravity Bathymetric Inversion"* (Geophysical Journal
+International, submitted).
 
 The pipeline pretrains a multi-scale CNN on multibeam-labelled 3°×3° tiles inside the
 ±67° latitude band, then adapts it to a target region with convolutional LoRA branches
