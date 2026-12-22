@@ -28,17 +28,6 @@ for rel in WIDE:
     open(path, "w", encoding="utf-8").write(s)
     print("resizebox:", rel)
 
-# methods Table 1 (data sources)
-path = os.path.join(GJI, "sections", "methods.tex")
-s = open(path, encoding="utf-8").read()
-if "\\resizebox" not in s:
-    s = s.replace("\\begin{tabular}{@{}lp{7.5cm}ll@{}}",
-                  "\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{@{}lp{7.5cm}ll@{}}")
-    s = s.replace("\\bottomrule\n\\end{tabular}\n\\end{table}",
-                  "\\bottomrule\n\\end{tabular}%\n}\n\\end{table}", 1)
-    open(path, "w", encoding="utf-8").write(s)
-    print("resizebox: methods tab:data")
-
 # single-spaced tables under the referee double-spacing regime
 for path in glob.glob(os.path.join(GJI, "sections", "*.tex")) + glob.glob(os.path.join(GJI, "tables", "*.tex")):
     s = open(path, encoding="utf-8").read()

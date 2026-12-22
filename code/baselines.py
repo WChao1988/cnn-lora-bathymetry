@@ -61,12 +61,12 @@ def run(region, seed, methods, nround):
         pe = plus.fit(faa, ship_fit, ship_val, km_r, km_c, prior_topography=geb)
         params["SAS"] = {k: pe[k] for k in ("best_delta_rho", "best_long_constant", "best_wiener_const", "best_compensation")}
         np.savez_compressed(os.path.join(outdir, f"base_{region}_{seed}_SAS.npz"), pred=plus.predict_matrix())
-    if "VParker" in methods:
+    if "ParkerO" in methods:
         plus = VParkerPlus(delta_rho_values=(1.0, 1.5, 2.0), noise_const_values=(9500,),
                            long_width_values=(30, 60), mu=0, ga_width=60, t=5)
         pe = plus.fit(faa, ship_fit, ship_val, km_r, km_c, prior_topography=geb)
-        params["VParker"] = {k: pe[k] for k in pe if k.startswith("best")}
-        np.savez_compressed(os.path.join(outdir, f"base_{region}_{seed}_VParker.npz"), pred=plus.predict_matrix())
+        params["ParkerO"] = {k: pe[k] for k in pe if k.startswith("best")}
+        np.savez_compressed(os.path.join(outdir, f"base_{region}_{seed}_ParkerO.npz"), pred=plus.predict_matrix())
     if "PDNN" in methods:
         plus = ACNNPPlus(in_channel=6, kernel_size=3, out_channel=64, hidden_sizes=(128, 128, 64, 64))
         plus.fit(faa, vgg, east, north, gis, ship_train, nround=nround, lr=1e-3)
@@ -86,7 +86,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--regions", nargs="*", default=list(C.REGIONS))
     ap.add_argument("--seeds", nargs="*", type=int, default=C.SEEDS)
-    ap.add_argument("--methods", nargs="*", default=["GGM", "EGGM", "SAS", "VParker", "PDNN", "SandwellDNN"])
+    ap.add_argument("--methods", nargs="*", default=["GGM", "EGGM", "SAS", "ParkerO", "PDNN", "SandwellDNN"])
     ap.add_argument("--nround", type=int, default=C.BASELINE_NROUND)
     args = ap.parse_args()
     for region in args.regions:

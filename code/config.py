@@ -53,7 +53,7 @@ PRETRAIN_LR = 1e-3
 PRETRAIN_BATCH = 24
 BASELINE_NROUND = 2000
 
-METHODS = ["GGM", "EGGM", "SAS", "VParker", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
+METHODS = ["GGM", "EGGM", "SAS", "ParkerO", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
 
 
 def region_bbox(name):

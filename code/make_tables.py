@@ -19,9 +19,9 @@ DESC = {
     ("SAS", "best_delta_rho"): ("$\\Delta\\rho$ (g\\,cm$^{-3}$)", "Admittance density contrast of the gravity branch"),
     ("SAS", "best_long_constant"): ("$L$ (km)", "Crossover of the complementary long/short filter pair"),
     ("SAS", "best_wiener_const"): ("$C$ (km$^4$)", "Wiener noise-to-signal constant"),
-    ("VParker", "best_delta_rho"): ("$\\Delta\\rho_0$ (g\\,cm$^{-3}$)", "Reference density contrast"),
-    ("VParker", "best_noise_const"): ("$C$ (km$^4$)", "Wiener noise-to-signal constant"),
-    ("VParker", "best_long_width"): ("$\\sigma_L$ (cells)", "Long-wavelength extraction window"),
+    ("ParkerO", "best_delta_rho"): ("$\\Delta\\rho_0$ (g\\,cm$^{-3}$)", "Reference density contrast"),
+    ("ParkerO", "best_noise_const"): ("$C$ (km$^4$)", "Wiener noise-to-signal constant"),
+    ("ParkerO", "best_long_width"): ("$\\sigma_L$ (cells)", "Long-wavelength extraction window"),
 }
 
 
@@ -71,7 +71,7 @@ def params():
         return stub("params.tex")
     recs = [json.load(open(f)) for f in files]
     rows = []
-    for method in ["GGM", "EGGM", "SAS", "VParker"]:
+    for method in ["GGM", "EGGM", "SAS", "ParkerO"]:
         keys = [k for (m, k) in DESC if m == method]
         for k in keys:
             sym, desc = DESC[(method, k)]

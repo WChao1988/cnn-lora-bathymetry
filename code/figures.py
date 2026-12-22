@@ -13,6 +13,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import gridspec
+from matplotlib.colors import LightSource, Normalize
+from matplotlib import patheffects
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +26,7 @@ plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.titlesize": 9
                      "axes.labelsize": 9, "figure.dpi": 200, "savefig.dpi": 300,
                      "axes.spines.top": False, "axes.spines.right": False})
 FIG = os.path.join(C.RESULTS, "figures")
-METHOD_COLORS = {"GGM": "#8c564b", "EGGM": "#bcbd22", "SAS": "#1f77b4", "VParker": "#17becf",
+METHOD_COLORS = {"GGM": "#8c564b", "EGGM": "#bcbd22", "SAS": "#1f77b4", "ParkerO": "#17becf",
                  "PDNN": "#9467bd", "SandwellDNN": "#ff7f0e", "CNN": "#7f7f7f", "CNN-LoRA": "#d62728"}
 SEED0 = C.SEEDS[0]
 
@@ -42,43 +44,69 @@ def extent(bbox):
     return [ll, lr, ld, lu]
 
 
+def _tick_step(bbox):
+    span = bbox[0] - bbox[1]
+    return 1.0 if span <= 8 else (10.0 if span <= 40 else 30.0)
+
+
 def map_ax(ax, grid, bbox, vmin, vmax, cmap="terrain", title=None):
     im = ax.imshow(grid, extent=extent(bbox), origin="upper", cmap=cmap, vmin=vmin, vmax=vmax,
                    aspect="auto", interpolation="nearest")
-    ax.set_xticks(np.arange(np.ceil(bbox[2] / 1.0) * 1.0, bbox[3] + 0.01, 1.0))
-    ax.set_yticks(np.arange(np.ceil(bbox[1] / 1.0) * 1.0, bbox[0] + 0.01, 1.0))
+    step = _tick_step(bbox)
+    ax.set_xticks(np.arange(np.ceil(bbox[2] / step) * step, bbox[3] + 0.01, step))
+    ax.set_yticks(np.arange(np.ceil(bbox[1] / step) * step, bbox[0] + 0.01, step))
     ax.tick_params(labelsize=7)
     if title:
         ax.set_title(title, fontsize=8)
     return im
 
 
+def shaded_ax(ax, grid, bbox, vmin, vmax, cmap="terrain", title=None, ylabel=None,
+              yfontsize=7, vert_exag=0.6):
+    """Bathymetry map with hillshade relief enhancement."""
+    g = np.nan_to_num(grid, nan=np.nanmean(grid))
+    norm = Normalize(vmin=vmin, vmax=vmax)
+    rgb = plt.get_cmap(cmap)(norm(g))[:, :, :3]
+    ls = LightSource(azdeg=315, altdeg=45)
+    shaded = ls.shade_rgb(rgb, g, vert_exag=vert_exag, blend_mode="soft")
+    ax.imshow(shaded, extent=extent(bbox), origin="upper", aspect="auto", interpolation="nearest")
+    step = _tick_step(bbox)
+    ax.set_xticks(np.arange(np.ceil(bbox[2] / step) * step, bbox[3] + 0.01, step))
+    ax.set_yticks(np.arange(np.ceil(bbox[1] / step) * step, bbox[0] + 0.01, step))
+    ax.tick_params(labelsize=7)
+    if title:
+        ax.set_title(title, fontsize=8)
+    if ylabel:
+        ax.set_ylabel(ylabel, fontsize=yfontsize)
+    return ax
+
+
 def fig_study_areas():
     from Ocean3.dataserver import Products
     base = Products("dtu").format_bathymetry(90, -90, -180, 180, (720, 1440))
     base = np.where(base > 0, np.nan, base)
-    cmap = plt.get_cmap("Blues_r").copy()
-    cmap.set_bad("#d9d9d9")
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
-    ax.imshow(base, extent=[-180, 180, -90, 90], origin="upper", cmap=cmap, vmin=-8000, vmax=0)
+    shaded_ax(ax, base, (90, -90, -180, 180), -8000, 0, cmap="Blues_r", vert_exag=0.3)
     index = json.load(open(os.path.join(C.DATA, "tile_index.json")))
     for rec in index:
         lu, ll = rec["lat_up"], rec["lon_left"]
-        col = "#2ca02c" if rec["split"] == "train" else "#ff7f0e"
-        ax.add_patch(plt.Rectangle((ll, lu - 3), 3, 3, facecolor=col, alpha=0.35, edgecolor="none"))
+        col = "#00ff00" if rec["split"] == "train" else "#ff8000"
+        ax.add_patch(plt.Rectangle((ll, lu - 3), 3, 3, facecolor=col, alpha=0.45, edgecolor="none"))
     offsets = {"Emperor_Seamounts": (1.5, 6.0), "Philippine_Sea": (-14.0, 4.0), "Mariana_Trench": (16.0, -6.0)}
     for name, bbox in C.REGIONS.items():
         lu, ld, ll, lr = bbox
-        ax.add_patch(plt.Rectangle((ll, ld), lr - ll, lu - ld, fill=False, edgecolor="red", lw=1.4))
+        ax.add_patch(plt.Rectangle((ll, ld), lr - ll, lu - ld, fill=False, edgecolor="#ffff00", lw=2.0))
         dx, dy = offsets[name]
-        ax.text(ll + 1.5 + dx, lu + dy, C.REGION_LABELS[name], color="red", fontsize=7, ha="center")
+        txt = ax.text(ll + 1.5 + dx, lu + dy, C.REGION_LABELS[name], color="#ffff00", fontsize=8,
+                      ha="center", weight="bold")
+        txt.set_path_effects([patheffects.withStroke(linewidth=2.0, foreground="black")])
     ax.axhline(67, color="k", ls="--", lw=0.6)
     ax.axhline(-67, color="k", ls="--", lw=0.6)
     ax.set_xlim(-180, 180)
     ax.set_ylim(-90, 90)
     ax.set_xlabel("Longitude (deg)")
     ax.set_ylabel("Latitude (deg)")
-    ax.set_title("Pretraining tiles (green: training, orange: validation) and fine-tuning regions (red)")
+    ax.set_title("Pretraining tiles (green: training, orange: validation) and fine-tuning regions (yellow)")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "study_areas.pdf"))
     plt.close(fig)
@@ -93,9 +121,15 @@ def fig_regional_features():
         for i in range(6):
             g = d["x"][i]
             vmin, vmax = np.nanpercentile(g, [2, 98])
-            map_ax(axes[i, j], g, bbox, vmin, vmax, cmap="viridis",
-                   title=C.REGION_LABELS[name] if i == 0 else None)
-            axes[i, j].set_ylabel(titles[i] if j == 0 else "")
+            if i == 5:
+                shaded_ax(axes[i, j], g, bbox, vmin, vmax, cmap="inferno",
+                          title=C.REGION_LABELS[name] if i == 0 else None,
+                          ylabel=titles[i] if j == 0 else None, yfontsize=6)
+            else:
+                map_ax(axes[i, j], g, bbox, vmin, vmax, cmap="inferno",
+                       title=C.REGION_LABELS[name] if i == 0 else None)
+                if j == 0:
+                    axes[i, j].set_ylabel(titles[i], fontsize=6)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "regional_input_features.pdf"))
     plt.close(fig)
@@ -113,18 +147,17 @@ def top_legend(fig, ax, ncol=4, fontsize=6, top=0.93):
 
 
 def fig_reconstruction(config):
-    methods = ["GGM", "SAS", "VParker", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
+    methods = ["GGM", "SAS", "ParkerO", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
     fig, axes = plt.subplots(8, 3, figsize=(7.2, 10.0))
     for j, (name, bbox) in enumerate(C.REGIONS.items()):
         d = load_region(name)
         geb = d["gebco"]
         vmin, vmax = np.nanpercentile(geb, [1, 99])
-        map_ax(axes[0, j], geb, bbox, vmin, vmax, title=C.REGION_LABELS[name])
-        axes[0, j].set_ylabel("GEBCO 2025", fontsize=8)
+        shaded_ax(axes[0, j], geb, bbox, vmin, vmax, cmap="terrain", title=C.REGION_LABELS[name],
+                  ylabel="GEBCO 2025", yfontsize=7)
         for k, m in enumerate(methods):
             pr = load_pred(config, name, SEED0, m)
-            map_ax(axes[k + 1, j], pr, bbox, vmin, vmax)
-            axes[k + 1, j].set_ylabel(m, fontsize=8)
+            shaded_ax(axes[k + 1, j], pr, bbox, vmin, vmax, cmap="terrain", ylabel=m, yfontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "bathymetry_reconstruction.pdf"))
     plt.close(fig)
@@ -158,7 +191,7 @@ def fig_residuals(config):
         ax.set_xlabel("Prediction error (m)")
         ax.set_title(C.REGION_LABELS[name])
         ax.set_ylabel("Density")
-    top_legend(fig, axes[0], ncol=4)
+    top_legend(fig, axes[0], ncol=8, fontsize=5.5, top=0.90)
     fig.savefig(os.path.join(FIG, "residual_distributions.pdf"))
     plt.close(fig)
 
@@ -208,7 +241,7 @@ def fig_cdf(config):
         ax.set_xlabel("|error| (m)")
         ax.set_ylabel("Cumulative fraction")
         ax.set_title(C.REGION_LABELS[name])
-    top_legend(fig, axes[0], ncol=4)
+    top_legend(fig, axes[0], ncol=8, fontsize=5.5, top=0.90)
     fig.savefig(os.path.join(FIG, "error_cdf.pdf"))
     plt.close(fig)
 
@@ -316,7 +349,7 @@ def fig_depth_intervals(df):
             ax.set_title(C.REGION_LABELS[name] if k == 0 else "")
             ax.set_ylabel("MAE (m)" if k == 0 else "$R^2$")
     axes[0, 0].legend(fontsize=6, ncol=4, frameon=False)
-    top_legend(fig, axes[0, 0], ncol=4, top=0.90)
+    top_legend(fig, axes[0, 0], ncol=8, fontsize=5.5, top=0.90)
     fig.savefig(os.path.join(FIG, "depth_interval_performance.pdf"))
     plt.close(fig)
 
@@ -374,6 +407,7 @@ def fig_profiles(config):
 def fig_lora_improvement(config):
     fig = plt.figure(figsize=(7.2, 6.2))
     gs = gridspec.GridSpec(3, 3, figure=fig)
+    right_axes = []
     for r, (name, bbox) in enumerate(C.REGIONS.items()):
         d = load_region(name)
         base = load_pred(config, name, SEED0, "CNN")
@@ -390,20 +424,20 @@ def fig_lora_improvement(config):
         ax.set_xlim(-600, 600)
         ax.set_title("Test residuals")
         ax = fig.add_subplot(gs[r, 2])
-        vals, labels = [], []
+        vals = []
         for m in ("CNN", "CNN-LoRA"):
             errs = pooled_errors(config, name, [m])[m]
             vals.append([np.abs(errs).mean(), np.sqrt(np.mean(errs ** 2))])
-            labels.append(m)
         vals = np.array(vals)
         x = np.arange(2)
-        ax.bar(x - 0.18, vals[:, 0], 0.36, color=[METHOD_COLORS[l] for l in labels])
-        ax.bar(x + 0.18, vals[:, 1], 0.36, color=[METHOD_COLORS[l] for l in labels], hatch="//")
+        ax.bar(x - 0.21, vals[:, 0], 0.34, color=METHOD_COLORS["CNN"], label="CNN")
+        ax.bar(x + 0.21, vals[:, 1], 0.34, color=METHOD_COLORS["CNN-LoRA"], label="CNN-LoRA")
         ax.set_xticks(x)
         ax.set_xticklabels(["MAE", "RMSE"])
         ax.set_ylabel("m")
         ax.set_title(C.REGION_LABELS[name], fontsize=8)
-    fig.tight_layout()
+        right_axes.append(ax)
+    top_legend(fig, right_axes[0], ncol=2, fontsize=7, top=0.96)
     fig.savefig(os.path.join(FIG, "lora_improvement_combined.pdf"))
     plt.close(fig)
 
@@ -475,7 +509,7 @@ def radial_psd(grid, km_r, km_c):
 
 
 def fig_psd(config):
-    methods = ["GGM", "SAS", "VParker", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
+    methods = ["GGM", "SAS", "ParkerO", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6))
     for ax, (name, bbox) in zip(axes, C.REGIONS.items()):
         d = load_region(name)
