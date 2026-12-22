@@ -78,12 +78,12 @@ STACK_RECTS = {
                                           (67.2, 291.4, 120.9, 345.2)],
 }
 # wipe the whole original stack and replace with one clean rendered stack
-STACK_WHITE = {"cnn_pretraining_architecture.pdf": (19, 222, 112, 318),
-               "lora_finetuning_architecture.pdf": (6, 292, 124, 380)}
+STACK_WHITE = {"cnn_pretraining_architecture.pdf": (6, 222, 136, 318),
+               "lora_finetuning_architecture.pdf": (6, 292, 144, 380)}
 STACK_NEW = {"cnn_pretraining_architecture.pdf": (24, 238, 104, 318),
              "lora_finetuning_architecture.pdf": (56, 294, 120, 358)}
 STACK_ARROWS = {
-    "cnn_pretraining_architecture.pdf": [((7, 290), (7, 278)), ((7, 278), (24, 278)),
+    "cnn_pretraining_architecture.pdf": [((7, 222), (7, 278)), ((7, 278), (24, 278)),
                                           ((104, 278), (138, 278))],
     "lora_finetuning_architecture.pdf": [((8, 268), (8, 326)), ((8, 326), (56, 326)),
                                           ((120, 326), (146, 326))],
