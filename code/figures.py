@@ -101,18 +101,30 @@ def fig_regional_features():
     plt.close(fig)
 
 
+def top_legend(fig, ax, ncol=4, fontsize=6, top=0.93):
+    h, l = ax.get_legend_handles_labels()
+    leg = ax.get_legend()
+    if leg is not None:
+        leg.remove()
+    if h:
+        fig.legend(h, l, loc="upper center", ncol=ncol, fontsize=fontsize,
+                   frameon=False, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, top))
+
+
 def fig_reconstruction(config):
     methods = ["GGM", "SAS", "VParker", "PDNN", "SandwellDNN", "CNN", "CNN-LoRA"]
-    fig, axes = plt.subplots(3, 8, figsize=(7.2, 6.4))
-    for r, (name, bbox) in enumerate(C.REGIONS.items()):
+    fig, axes = plt.subplots(8, 3, figsize=(7.2, 10.0))
+    for j, (name, bbox) in enumerate(C.REGIONS.items()):
         d = load_region(name)
         geb = d["gebco"]
         vmin, vmax = np.nanpercentile(geb, [1, 99])
-        map_ax(axes[r, 0], geb, bbox, vmin, vmax, title="GEBCO 2025")
-        axes[r, 0].set_ylabel(C.REGION_LABELS[name], fontsize=8)
+        map_ax(axes[0, j], geb, bbox, vmin, vmax, title=C.REGION_LABELS[name])
+        axes[0, j].set_ylabel("GEBCO 2025", fontsize=8)
         for k, m in enumerate(methods):
             pr = load_pred(config, name, SEED0, m)
-            map_ax(axes[r, k + 1], pr, bbox, vmin, vmax, title=m)
+            map_ax(axes[k + 1, j], pr, bbox, vmin, vmax)
+            axes[k + 1, j].set_ylabel(m, fontsize=8)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "bathymetry_reconstruction.pdf"))
     plt.close(fig)
@@ -146,8 +158,7 @@ def fig_residuals(config):
         ax.set_xlabel("Prediction error (m)")
         ax.set_title(C.REGION_LABELS[name])
         ax.set_ylabel("Density")
-    axes[0].legend(fontsize=6, ncol=2, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0], ncol=4)
     fig.savefig(os.path.join(FIG, "residual_distributions.pdf"))
     plt.close(fig)
 
@@ -197,8 +208,7 @@ def fig_cdf(config):
         ax.set_xlabel("|error| (m)")
         ax.set_ylabel("Cumulative fraction")
         ax.set_title(C.REGION_LABELS[name])
-    axes[0].legend(fontsize=6, ncol=2, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0], ncol=4)
     fig.savefig(os.path.join(FIG, "error_cdf.pdf"))
     plt.close(fig)
 
@@ -306,7 +316,7 @@ def fig_depth_intervals(df):
             ax.set_title(C.REGION_LABELS[name] if k == 0 else "")
             ax.set_ylabel("MAE (m)" if k == 0 else "$R^2$")
     axes[0, 0].legend(fontsize=6, ncol=4, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0, 0], ncol=4, top=0.90)
     fig.savefig(os.path.join(FIG, "depth_interval_performance.pdf"))
     plt.close(fig)
 
@@ -355,8 +365,7 @@ def fig_profiles(config):
         info[name] = dict(length_km=float(dist[-1]), n_pts=int(len(track)),
                           relief=float(np.percentile(truth, 95) - np.percentile(truth, 5)))
     axes[-1].set_xlabel("Distance along track (km)")
-    axes[0].legend(fontsize=6, ncol=5, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0], ncol=5, top=0.92)
     fig.savefig(os.path.join(FIG, "ship_track_profiles.pdf"))
     plt.close(fig)
     json.dump(info, open(os.path.join(C.RESULTS, "metrics", "track_info.json"), "w"), indent=1)
@@ -423,7 +432,7 @@ def fig_ablation():
         ax.set_title(C.REGION_LABELS[name])
         ax.set_ylabel("m")
     axes[0].legend(fontsize=7, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0], ncol=3, top=0.90)
     fig.savefig(os.path.join(FIG, "feature_ablation.pdf"))
     plt.close(fig)
 
@@ -443,7 +452,7 @@ def fig_coverage():
         ax.set_title(C.REGION_LABELS[name])
         ax.set_xticks([10, 30, 50, 100])
     axes[0].legend(fontsize=7, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0], ncol=4, top=0.90)
     fig.savefig(os.path.join(FIG, "coverage_rmse_sensitivity.pdf"))
     plt.close(fig)
 
@@ -482,7 +491,7 @@ def fig_psd(config):
         ax.set_title(C.REGION_LABELS[name])
         ax.set_xlim(5, 300)
     axes[0].legend(fontsize=6, ncol=2, frameon=False)
-    fig.tight_layout()
+    top_legend(fig, axes[0], ncol=4, top=0.90)
     fig.savefig(os.path.join(FIG, "psd_all_regions.pdf"))
     plt.close(fig)
 

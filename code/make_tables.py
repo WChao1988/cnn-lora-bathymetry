@@ -57,7 +57,7 @@ def scalers():
         rows.append(f"{c.replace('_', chr(92)+'_')} & {m:.4f} & {sd:.4f} \\\\")
     rows.append(f"depth $y$ (m) & {s['y_mean']:.2f} & {s['y_std']:.2f} \\\\")
     with open(os.path.join(T, "scalers.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Standardisation statistics estimated from the pretraining training tiles "
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Standardisation statistics estimated from the pretraining training tiles "
                 f"({s['n_train_tiles']} tiles); reused unchanged in regional adaptation.}}\n\\label{{tab:scalers}}\n"
                 "\\begin{tabular}{lrr}\n\\toprule\nChannel & $\\mu$ & $\\sigma$ \\\\\n\\midrule\n"
                 + "\n".join(rows) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
@@ -83,11 +83,11 @@ def params():
             cells = " & ".join(f"{v:.2f}" if np.isfinite(v) else "--" for v in vals)
             rows.append(f"{method} & {sym} & {cells} & {desc} \\\\")
     with open(os.path.join(T, "params.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Calibrated parameters of the physics-based baselines "
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Calibrated parameters of the physics-based baselines "
                 "(mean over the five spatial splits; searched on inner training-block validation only).}\n"
-                "\\label{tab:params}\n\\small\n\\begin{tabularx}{\\textwidth}{@{}llcccX@{}}\n\\toprule\n"
+                "\\label{tab:params}\n\\small\n\\begin{tabular}{@{}llcccp{6.2cm}@{}}\n\\toprule\n"
                 "Method & Parameter & Emperor & Philippine & Mariana & Physical meaning \\\\\n\\midrule\n"
-                + "\n".join(rows) + "\\bottomrule\n\\end{tabularx}\n\\end{table}\n")
+                + "\n".join(rows) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
 
 
 def _fmt(v, sd=None, prec=2):
@@ -115,11 +115,11 @@ def overall():
                         f"{_fmt(g.p95_mean, None, 1)} & {_fmt(g.frac200_mean, None, 1)} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_overall.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Overall accuracy at the common held-out multibeam cells, "
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Overall accuracy at the common held-out multibeam cells, "
                 "mean $\\pm$ standard deviation over five spatial-block splits.}\n\\label{tab:overall}\n"
-                "\\scriptsize\n\\begin{tabularx}{\\textwidth}{@{}llXrrrrrr@{}}\n\\toprule\n"
+                "\\scriptsize\n\\begin{tabular}{@{}p{2.8cm}lrrrrrrr@{}}\n\\toprule\n"
                 "Region & Method & RMSE (m) & MAE (m) & MAPE (\\%) & $R^2$ & Bias (m) & P95 (m) & $\\le$200 m (\\%) \\\\\n"
-                "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabularx}\n\\end{table}\n")
+                "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
 
 
 def lora():
@@ -136,10 +136,10 @@ def lora():
                     f"{100*(1-l.rmse_mean/b.rmse_mean):.2f} & {_fmt(b.mae_mean)} & {_fmt(l.mae_mean)} & "
                     f"{100*(1-l.mae_mean/b.mae_mean):.2f} & {_fmt(b.r2_mean,None,4)} & {_fmt(l.r2_mean,None,4)} \\\\")
     with open(os.path.join(T, "results_lora.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Effect of regional LoRA adaptation over the zero-shot global CNN.}\n"
-                "\\label{tab:lora}\n\\small\n\\begin{tabularx}{\\textwidth}{@{}lXrrrrrrr@{}}\n\\toprule\n"
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Effect of regional LoRA adaptation over the zero-shot global CNN.}\n"
+                "\\label{tab:lora}\n\\small\n\\begin{tabular}{@{}p{2.8cm}rrrrrrrr@{}}\n\\toprule\n"
                 "Region & CNN RMSE & LoRA RMSE & $\\Delta$RMSE (\\%) & CNN MAE & LoRA MAE & $\\Delta$MAE (\\%) & CNN $R^2$ & LoRA $R^2$ \\\\\n"
-                "\\midrule\n" + "\n".join(rows) + "\\bottomrule\n\\end{tabularx}\n\\end{table}\n")
+                "\\midrule\n" + "\n".join(rows) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
 
 
 def ablation():
@@ -157,7 +157,7 @@ def ablation():
                         f"{_fmt(s.mae.mean(), s.mae.std())} & {_fmt(s.r2.mean(), None, 4)} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_ablation.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Feature ablation (CNN-LoRA, five splits): G3 gravity only, "
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Feature ablation (CNN-LoRA, five splits): G3 gravity only, "
                 "G5 + lithospheric channels, G6 + long-wavelength prior.}\n\\label{tab:ablation}\n"
                 "\\small\n\\begin{tabular}{llrrr}\n\\toprule\nRegion & Config & RMSE (m) & MAE (m) & $R^2$ \\\\\n"
                 "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
@@ -168,9 +168,9 @@ def stratified():
     if not os.path.exists(p):
         return stub("results_stratified.tex")
     df = pd.read_csv(p)
-    rows = []
-    for r in C.REGIONS:
+    for key, r in zip(("emperor", "philippine", "mariana"), C.REGIONS):
         sub = df[(df.region == r) & ~df.group.str.contains(" to ")]
+        rows = []
         for g in ["plain", "slope", "trench" if "Mariana" in r else "seamount"]:
             gs = sub[sub.group == g]
             if gs.empty:
@@ -179,14 +179,15 @@ def stratified():
                 s = gs[gs.method == m]
                 if s.empty:
                     continue
-                rows.append(f"{C.REGION_LABELS[r] if (g=='plain' and i==0) else ''} & {g if i==0 else ''} & {m} & "
+                rows.append(f"{g if i==0 else ''} & {m} & "
                             f"{_fmt(s.mae.mean(), s.mae.std())} & {_fmt(s.rmse.mean(), s.rmse.std())} & "
                             f"{_fmt(s.r2.mean(), None, 4)} \\\\")
             rows.append("\\midrule")
-    with open(os.path.join(T, "results_stratified.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Accuracy by geomorphic class (five splits).}\n\\label{tab:strat}\n"
-                "\\scriptsize\n\\begin{tabular}{lllrrr}\n\\toprule\nRegion & Class & Method & MAE (m) & RMSE (m) & $R^2$ \\\\\n"
-                "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
+        with open(os.path.join(T, f"results_strat_{key}.tex"), "w") as f:
+            f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Accuracy by geomorphic class in the "
+                    + C.REGION_LABELS[r] + " (five splits).}\n\\label{tab:strat_" + key + "}\n"
+                    "\\small\n\\begin{tabular}{llrrr}\n\\toprule\nClass & Method & MAE (m) & RMSE (m) & $R^2$ \\\\\n"
+                    "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
 
 
 def coverage():
@@ -203,7 +204,7 @@ def coverage():
             rows.append(f"{C.REGION_LABELS[r] if i==0 else ''} & {int(lv*100)} & {cells} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_coverage.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Test RMSE (m) as training soundings are thinned "
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Test RMSE (m) as training soundings are thinned "
                 "(mean $\\pm$ std over two splits).}\n\\label{tab:coverage}\n\\small\n"
                 "\\begin{tabular}{llrrrr}\n\\toprule\nRegion & Retained (\\%) & GGM & PDNN & SandwellDNN & CNN-LoRA \\\\\n"
                 "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
@@ -228,7 +229,7 @@ def tracks():
                         f"{_fmt(np.sqrt(np.mean(e**2)))} \\\\")
         rows.append("\\midrule")
     with open(os.path.join(T, "results_tracks.tex"), "w") as f:
-        f.write("\\begin{table}[H]\n\\caption{Profile accuracy along the representative held-out ship track "
+        f.write("\\begin{table}\n\\renewcommand{\\baselinestretch}{1}\\small\n\\caption{Profile accuracy along the representative held-out ship track "
                 "of each region (split 1234).}\n\\label{tab:tracks}\n\\small\n"
                 "\\begin{tabular}{llrr}\n\\toprule\nRegion & Method & MAE (m) & RMSE (m) \\\\\n"
                 "\\midrule\n" + "\n".join(rows[:-1]) + "\\bottomrule\n\\end{tabular}\n\\end{table}\n")
