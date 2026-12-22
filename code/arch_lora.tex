@@ -1,0 +1,109 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  conv/.style={draw=black!60, rounded corners=2pt, fill=black!8, minimum width=1.3cm,
+               minimum height=0.85cm, align=center, inner sep=2pt},
+  outp/.style={conv, fill=yellow!25},
+  lora/.style={draw=red!70!black, rounded corners=2pt, fill=red!15, minimum width=1.3cm,
+               minimum height=0.4cm, align=center, inner sep=1pt, font=\tiny},
+  relu/.style={draw=black!60, circle, fill=white, minimum size=0.34cm, inner sep=0pt, font=\scriptsize},
+  cat/.style={draw=black!60, circle, fill=green!15, minimum size=0.5cm, inner sep=0pt, font=\tiny},
+  ar/.style={-{Stealth[length=2.2mm]}, black!55, semithick},
+  lar/.style={-{Stealth[length=1.8mm]}, red!70!black, thin},
+  lab/.style={font=\scriptsize, black!70},
+]
+% ---- input thumbnails ----
+\foreach \i/\name in {0/FAA, 1/$G_{\mathrm{BP}}$, 2/$\mathrm{VGG}_{\mathrm{BP}}$, 3/$\rho_C$, 4/$T_S$, 5/$T_{\mathrm{long}}$} {
+  \pgfmathtruncatemacro{\col}{mod(\i,3)}
+  \pgfmathtruncatemacro{\row}{div(\i,3)}
+  \pgfmathsetmacro{\x}{\col*1.15}
+  \pgfmathsetmacro{\y}{1.35-\row*1.2}
+  \node[anchor=south west, inner sep=0] at (\x,\y) {\includegraphics[width=1.05cm]{assets/ch\i.png}};
+  \node[font=\tiny, anchor=south] at (\x+0.525,\y+1.05) {\name};
+}
+\node[lab, anchor=north] at (1.7,-0.32) {input $6\times180\times180$};
+% ---- frozen backbone ----
+\node[conv] (stem) at (4.3,1.0) {$3\times3$\\$6\to128$};
+\coordinate (fork) at (5.6,1.0);
+\node[conv] (b1) at (6.9,2.0) {$3\times3$\\$128\to256$};
+\node[conv] (b2) at (6.9,0.0) {$9\times9$\\$128\to256$};
+\node[relu] (r1) at (7.95,2.0) {$\sigma$};
+\node[relu] (r2) at (7.95,0.0) {$\sigma$};
+\node[cat] (cat) at (8.85,1.0) {cat};
+\node[conv] (c1) at (10.15,1.0) {$1\times1$\\$512\to256$};
+\node[relu] (r3) at (11.12,1.0) {$\sigma$};
+\node[conv] (c2) at (12.15,1.0) {$1\times1$\\$256\to128$};
+\node[relu] (r4) at (13.12,1.0) {$\sigma$};
+\node[conv] (co) at (14.15,1.0) {$1\times1$\\$128\to1$};
+\node[outp] (yo) at (15.6,1.0) {$1\times180$\\$\times180$};
+\draw[ar] (3.5,1.0) -- (stem);
+\draw[ar] (stem) -- (fork);
+\draw[ar] (fork) |- (b1);
+\draw[ar] (fork) |- (b2);
+\draw[ar] (b1) -- (r1);
+\draw[ar] (b2) -- (r2);
+\draw[ar] (r1) -| (cat);
+\draw[ar] (r2) -| (cat);
+\draw[ar] (cat) -- (c1);
+\draw[ar] (c1) -- (r3);
+\draw[ar] (r3) -- (c2);
+\draw[ar] (c2) -- (r4);
+\draw[ar] (r4) -- (co);
+\draw[ar] (co) -- (yo);
+\node[lab, anchor=south] at (15.6,1.55) {no LoRA};
+% ---- LoRA bypass branches ----
+\node[lora] (l0) at (4.3,-0.25) {LoRA $r{=}4$};
+\node[lora] (l1) at (6.9,0.85) {LoRA $r{=}4$};
+\node[lora] (l2) at (6.9,-1.15) {LoRA $r{=}4$};
+\node[lora] (l3) at (10.15,-0.25) {LoRA $r_c{=}4$};
+\node[lora] (l4) at (12.15,-0.25) {LoRA $r_c{=}4$};
+\draw[lar] (3.3,1.0) |- (l0);
+\draw[lar] (l0) -| (5.3,1.0);
+\draw[lar] (6.15,2.0) |- (l1);
+\draw[lar] (l1) -| (7.7,2.0);
+\draw[lar] (6.15,0.0) |- (l2);
+\draw[lar] (l2) -| (7.7,0.0);
+\draw[lar] (9.3,1.0) |- (l3);
+\draw[lar] (l3) -| (10.95,1.0);
+\draw[lar] (11.45,1.0) |- (l4);
+\draw[lar] (l4) -| (12.95,1.0);
+% ---- stage rules ----
+\foreach \xa/\xb/\t in {3.55/5.05/stem, 5.6/8.35/multi-scale branches, 8.6/13.5/channel compression, 13.7/16.3/prediction} {
+  \draw[black!40] (\xa,-1.95) -- (\xb,-1.95);
+  \node[lab, anchor=north] at ({(\xa+\xb)/2},-2.0) {\t};
+}
+% ---- LoRA inset ----
+\draw[black!50, rounded corners=3pt] (8.9,3.0) rectangle (15.7,5.9);
+\node[lab, anchor=north west] at (9.05,5.8) {\textbf{LoRA branch (trainable)}};
+\node[font=\scriptsize] (X) at (9.5,4.3) {$X$};
+\node[draw=black!60, fill=orange!25, rounded corners=1pt, font=\tiny, minimum height=0.4cm] (dp) at (10.5,4.3) {Dropout};
+\node[draw=black!60, fill=violet!15, rounded corners=1pt, font=\tiny, align=center, minimum height=0.7cm] (A) at (11.6,4.3) {$A$\\$k\times k$\\$C_{in}\to r$};
+\node[draw=black!60, fill=violet!15, rounded corners=1pt, font=\tiny, align=center, minimum height=0.7cm] (B) at (12.7,4.3) {$B$\\$1\times1$\\$r\to C_{out}$};
+\node[draw=black!60, fill=green!15, rounded corners=1pt, font=\tiny, minimum height=0.4cm] (sc) at (13.7,4.3) {$\times\alpha/r$};
+\node[draw=black!60, circle, fill=white, minimum size=0.35cm, inner sep=0pt, font=\scriptsize] (pl) at (14.6,4.3) {$+$};
+\node[conv, minimum width=1.1cm, minimum height=0.45cm, font=\tiny] (W0) at (12.1,5.2) {$W_0$ (frozen)};
+\draw[ar] (X) -- (dp);
+\draw[ar] (dp) -- (A);
+\draw[ar] (A) -- (B);
+\draw[ar] (B) -- (sc);
+\draw[ar] (sc) -- (pl);
+\draw[ar] (X) |- (W0);
+\draw[ar] (W0) -| (pl);
+\draw[ar] (pl) -- (15.3,4.3) node[lab, above, pos=0.5] {$Y$};
+\node[font=\tiny, align=center, anchor=north] at (12.3,3.65)
+  {$A$: Kaiming init; $B$: zero init; dropout $0.03$;\\
+   $r{=}4,\ \alpha{=}8$ (stem, branches); $r_c{=}4,\ \alpha_c{=}4$ (compressions)};
+% ---- legend ----
+\node[conv, minimum width=0.7cm, minimum height=0.4cm] (lg1) at (4.3,3.6) {};
+\node[lab, anchor=west] at (4.8,3.6) {frozen convolution};
+\node[lora, minimum width=0.7cm] (lg2) at (4.3,3.0) {};
+\node[lab, anchor=west] at (4.8,3.0) {trainable LoRA};
+\node[outp, minimum width=0.7cm, minimum height=0.4cm] (lg3) at (4.3,2.4) {};
+\node[lab, anchor=west] at (4.8,2.4) {output (not adapted)};
+\node[lab, anchor=west] at (4.0,4.3) {53\,464 adapter parameters (1.71\%)};
+\end{tikzpicture}
+\end{document}
